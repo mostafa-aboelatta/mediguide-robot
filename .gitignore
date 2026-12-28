@@ -1,0 +1,24 @@
+# Secrets
+.env
+*.pem
+*.key
+nurses.json
+nurses.txt
+
+# Patient records, recordings and timing logs stay on the computer that made them
+logs/
+debug_logs/
+*.wav
+*.jsonl
+
+# Camera models: made or downloaded, see docs/setup.md
+*.pt
+*.onnx
+
+# Python and ROS
+__pycache__/
+*.pyc
+.venv/
+build/
+install/
+log/

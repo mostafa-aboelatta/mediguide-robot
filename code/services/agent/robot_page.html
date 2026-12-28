@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>MediGuide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0b0f14; --panel:#161b22; --line:#30363d; --ink:#e6edf3; --muted:#8b949e; --blue:#4fc3f7; --yellow:#ffd54f;
+          --red:#ef9a9a; --green:#3fb950; --mood:#4fc3f7; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink);
+         display:flex; flex-direction:column; overflow:hidden; }
+  header { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px 10px; }
+  header b { margin-right:auto; color:var(--blue); }
+  button { font:inherit; color:var(--ink); background:#21262d; border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer; }
+  button:hover { border-color:var(--muted); }
+  button.on { background:#1f6feb; border-color:#1f6feb; }
+  button:disabled { opacity:.45; cursor:default; }
+  .chip { font-size:12px; color:var(--muted); }
+
+  /* ---- the face ---- */
+  #stage { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:4px 12px; position:relative; }
+  #face { width:min(92vw, 640px); height:auto; max-height:56vh; flex:0 1 auto; }
+  #face .white { fill:#eaf4ff; }
+  #face .glow { fill:var(--mood); opacity:.18; transition:fill .4s; }
+  #face .pupil { fill:#0b0f14; }
+  #face .glint { fill:#fff; }
+  #face #mouth { fill:#3a0f16; stroke:#eaf4ff; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
+  #face .cheek { fill:#ff8a80; opacity:.12; }
+
+  /* talking / listening / thinking indicator */
+  #mood { display:flex; align-items:center; gap:8px; padding:5px 14px; border-radius:999px; background:var(--panel);
+          border:1px solid var(--line); font-weight:600; color:var(--mood); transition:color .3s; }
+  #mood .dot { width:10px; height:10px; border-radius:50%; background:var(--mood); }
+  #mood.talking .dot { animation:talk .5s infinite alternate; }
+  #mood.listening .dot { animation:pulse 1.1s infinite; }
+  #mood.hearing .dot { animation:pulse .45s infinite; }
+  #mood.thinking .dot { animation:think 1s infinite; }
+  @keyframes talk { from { transform:scale(.6); } to { transform:scale(1.25); } }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 var(--mood); } 100% { box-shadow:0 0 0 10px transparent; } }
+  @keyframes think { 0%,100% { opacity:.25; } 50% { opacity:1; } }
+
+  /* whose turn it is, big enough to read from a few steps away */
+  #turn { display:none; width:min(94vw, 640px); text-align:center; padding:14px 16px; border-radius:16px;
+          font-size:clamp(24px, 5vw, 40px); font-weight:800; color:#0b0f14; }
+  #turn small { display:block; font-size:clamp(14px, 2.6vw, 20px); font-weight:600; opacity:.85; }
+  #turn.listening { display:block; background:#3fb950; animation:breathe 1.4s ease-in-out infinite; }
+  #turn.hearing { display:block; background:#7ee787; }
+  #turn.talking { display:block; background:#4fc3f7; }
+  #turn.thinking { display:block; background:#ffd54f; }
+  #turn.deaf { display:block; background:#ef9a9a; }
+  @keyframes breathe { 0%,100% { box-shadow:0 0 0 0 rgba(63,185,80,.7); } 50% { box-shadow:0 0 0 14px rgba(63,185,80,0); } }
+  body.yourturn { box-shadow:inset 0 0 0 8px #3fb950; }
+
+  /* what the robot says (subtitles) and the patient's last answer */
+  #caption { text-align:center; max-width:46em; font-size:clamp(17px, 2.6vw, 24px); line-height:1.35; min-height:1.4em;
+             max-height:22vh; overflow-y:auto; }
+  #you { color:var(--muted); font-size:14px; text-align:center; min-height:1.2em; }
+  #voiceline { color:var(--yellow); font-size:14px; text-align:center; min-height:1.3em; }
+
+  /* staff cards (emergency, staff coming, can't get home) over the bottom of the face */
+  #card { display:none; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:12px 16px; border-radius:12px;
+          width:min(94vw, 640px); }
+  #cardtitle { font-size:clamp(20px, 3.5vw, 30px); font-weight:700; }
+  #cardbody { font-size:17px; }
+
+  /* the small buttons under the face */
+  #controls { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:0 10px 8px; }
+  #controls button { padding:6px 12px; font-size:14px; }
+  #bar { display:none; gap:6px; padding:0 10px 10px; width:min(100%, 720px); margin:0 auto; }
+  #bar.open { display:flex; }
+  #text { flex:1; min-width:0; font:inherit; font-size:16px; padding:8px; border-radius:8px; border:1px solid var(--line); background:#0d1117; color:var(--ink); }
+
+  /* the whole conversation (💬), as a drawer */
+  #logpanel { position:absolute; top:0; right:0; bottom:0; width:min(420px, 92vw); background:var(--panel); border-left:1px solid var(--line);
+              display:none; flex-direction:column; z-index:5; }
+  #logpanel.open { display:flex; }
+  #logpanel header { border-bottom:1px solid var(--line); }
+  #log { flex:1; overflow-y:auto; padding:10px 12px; }
+  .msg { margin:0 0 10px; white-space:pre-wrap; }
+  .msg .who { font-weight:700; margin-right:6px; }
+  .MediGuide .who { color:var(--blue); } .Patient .who { color:#fff; } .System { color:var(--red); }
+
+  #unlock { display:none; text-align:center; background:#1f6feb; color:#fff; padding:8px; font-weight:600; cursor:pointer; }
+  #below { padding:0 10px 6px; display:flex; flex-direction:column; gap:4px; }
+  #camimg { max-width:min(100%, 420px); max-height:30vh; align-self:center; border-radius:8px; display:none; }
+  .muted { color:var(--muted); font-size:12px; text-align:center; }
+</style></head>
+<body>
+<header>
+  <b>MediGuide</b>
+  <span class="chip" id="conn">connecting…</span>
+  <button id="speaker" class="on" title="This device plays the robot's voice (on by default). Press to mute it here.">🔊 Speaker on</button>
+  <button id="camera" title="Show what the robot's camera sees">📷</button>
+</header>
+
+<div id="unlock" title="Browsers only play sound after a first touch">🔈 Tap anywhere to hear my voice</div>
+<div id="stage">
+  <svg id="face" viewBox="0 0 400 250" role="img" aria-label="The robot's face">
+    <defs><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter></defs>
+    <ellipse class="glow" cx="125" cy="100" rx="62" ry="66" filter="url(#soft)"/>
+    <ellipse class="glow" cx="275" cy="100" rx="62" ry="66" filter="url(#soft)"/>
+    <g id="eyeL"><ellipse class="white" rx="44" ry="50"/><g class="pupilg"><circle class="pupil" r="19"/><circle class="glint" cx="7" cy="-7" r="6"/></g></g>
+    <g id="eyeR"><ellipse class="white" rx="44" ry="50"/><g class="pupilg"><circle class="pupil" r="19"/><circle class="glint" cx="7" cy="-7" r="6"/></g></g>
+    <ellipse class="cheek" cx="78" cy="170" rx="26" ry="14"/><ellipse class="cheek" cx="322" cy="170" rx="26" ry="14"/>
+    <path id="mouth" d="M140 190 Q200 210 260 190 Q200 210 140 190 Z"/>
+  </svg>
+  <div id="mood" class="idle"><span class="dot"></span><span id="moodtext">Waiting</span></div>
+  <div id="turn" aria-live="assertive"></div>
+  <div id="caption" aria-live="polite"></div>
+  <div id="you"></div>
+  <div id="voiceline"></div>
+  <div id="card"><div id="cardtitle"></div><div id="cardbody"></div>
+    <button id="gohome" style="display:none;font-size:18px">The way is clear: go home</button></div>
+
+  <div id="logpanel"><header><b>Conversation</b><button id="logclose">✕</button></header><div id="log"></div></div>
+</div>
+
+<div id="controls">
+  <button id="visit" title="Start a visit without the camera">Someone is waiting</button>
+  <button id="mic" title="Speak now / stop listening">🎤 Speak</button>
+  <button id="kbd" title="Type instead of speaking">⌨️</button>
+  <button id="logbtn" title="The whole conversation">💬</button>
+  <button id="idle" title="End this conversation and wait for the next patient" style="display:none">↩ Back to idle</button>
+</div>
+<div id="bar">
+  <input id="text" autocomplete="off" placeholder="Type your answer here">
+  <button id="send">Send</button>
+</div>
+<div id="below">
+  <div class="muted" id="hint"></div>
+  <img id="camimg" alt="What the robot's camera sees">
+  <div class="muted" id="camnote" style="display:none"></div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const post = (path, body) => fetch(path, {method: 'POST', body: JSON.stringify(body || {})}).catch(() => {});
+  const pageId = Math.random().toString(36).slice(2, 12);
+  const embedded = window.self !== window.top;      // shown inside another page: only watch, never the robot's mic or speaker
+  let micOk = false, micNote = '', micTried = false, sending = false, saidAt = 0;
+  let speakerOn = true, soundOk = false, cameraOn = false, shown = -1, playing = null, typedSent = false, st = null;
+  const audio = new Audio();
+  // a tiny silent sound, played inside the click so the browser lets this page play sound later
+  // (0.1 s of real silence: iPhones refuse to play an empty sound, and then the page never gets its voice)
+  const SILENT = (() => {
+    const n = 1600, b = new ArrayBuffer(44 + 2 * n), v = new DataView(b), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + 2 * n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, 2 * n, true);
+    return URL.createObjectURL(new Blob([b], {type: 'audio/wav'}));
+  })();
+  let actx = null, analyser = null, wave = null;     // loudness of the robot's voice, for the mouth
+
+  // The speaker is on by default. Browsers only allow sound after a first touch / click / key on the page:
+  // until then this page does not claim to be the speaker, and a banner asks for a tap.
+  function enableSound(fromTouch) {
+    if (embedded || !speakerOn || soundOk) return;   // only the device that opens this page itself is the voice and ears
+    audio.src = SILENT;
+    audio.play().then(() => {
+      soundOk = true; $('unlock').style.display = 'none';
+      if (window.speechSynthesis && fromTouch) speechSynthesis.speak(new SpeechSynthesisUtterance(''));  // unlocks the browser voice too
+      try {                                         // the mouth follows the real sound when it plays here
+        if (!actx) {
+          actx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = actx.createMediaElementSource(audio);
+          analyser = actx.createAnalyser(); analyser.fftSize = 512; wave = new Uint8Array(analyser.fftSize);
+          src.connect(analyser); analyser.connect(actx.destination);
+        }
+        actx.resume();
+      } catch (e) { analyser = null; }
+      startMic();
+    }).catch(() => { $('unlock').style.display = 'block'; });
+  }
+  for (const ev of ['pointerdown', 'keydown', 'touchend'])
+    window.addEventListener(ev, () => { enableSound(true); wakeSound(); keepAwake(); }, true);
+  enableSound(false);                               // works at once where the browser allows it
+  if (embedded) $('speaker').style.display = 'none';
+  $('speaker').onclick = () => {
+    speakerOn = !speakerOn;
+    if (speakerOn) enableSound(true);
+    else { stopPlaying(); soundOk = false; $('unlock').style.display = 'none'; updateSending(); }
+    $('speaker').textContent = speakerOn ? '🔊 Speaker on' : '🔇 Muted';
+    $('speaker').classList.toggle('on', speakerOn);
+  };
+  function setCamera(on) {
+    cameraOn = on;
+    $('camera').classList.toggle('on', cameraOn);
+    $('camnote').style.display = cameraOn ? 'block' : 'none';
+    if (cameraOn) cameraLoop(); else $('camimg').style.display = 'none';
+  }
+  $('camera').onclick = () => setCamera(!cameraOn);
+  $('visit').onclick = () => post('visit');
+  $('idle').onclick = () => {
+    if (confirm('End this conversation and go back to waiting for a patient?')) post('back_to_idle');
+  };
+  $('gohome').onclick = () => post('go_home');
+  $('mic').onclick = () => post('mic');
+  $('kbd').onclick = () => {
+    const open = !$('bar').classList.contains('open');
+    $('bar').classList.toggle('open', open); $('kbd').classList.toggle('on', open);
+    if (open) $('text').focus();
+  };
+  $('logbtn').onclick = () => { $('logpanel').classList.toggle('open'); $('log').scrollTop = $('log').scrollHeight; };
+  $('logclose').onclick = () => $('logpanel').classList.remove('open');
+  function sendText() {
+    const t = $('text').value.trim(); if (!t) return;
+    post('answer', {text: t}); $('text').value = ''; typedSent = false;
+  }
+  $('send').onclick = sendText;
+  $('text').addEventListener('keydown', e => { if (e.key === 'Enter') sendText(); });
+  $('text').addEventListener('input', () => {        // typing stops the robot talking and listening
+    const has = !!$('text').value;
+    if (has !== typedSent) { typedSent = has; post('typing', {has_text: has}); }
+  });
+
+  // ---- the robot's voice, played here ----
+  function stopPlaying() {
+    audio.pause(); audio.onended = audio.onerror = null;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    playing = null;
+  }
+  function browserSay(text, done) {               // when there is no sound file (no internet on the robot)
+    if (!window.speechSynthesis) return done();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US';
+    let started = false;
+    u.onstart = () => { started = true; };
+    u.onend = u.onerror = done;
+    speechSynthesis.cancel(); speechSynthesis.resume();     // a stuck queue on phones keeps it silent
+    speechSynthesis.speak(u);
+    setTimeout(() => { if (!started) done(); }, 2500);       // the phone's voice never started: don't hang
+  }
+  // Phones pause the page's sound after the screen dims, a call or a notification. The voice goes
+  // through that sound, so without this the sentence "plays" in silence. Woken before every sentence.
+  function wakeSound() {
+    if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+  }
+  let wakeLock = null;                              // keep the screen on: a sleeping phone is a silent robot
+  async function keepAwake() {
+    try { if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } } catch (e) { wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { wakeSound(); keepAwake(); }
+  });
+  function speak(say) {
+    if (!speakerOn || !soundOk || !say) { if (playing) stopPlaying(); return; }
+    if (playing === say.id) return;
+    if (playing) stopPlaying();
+    wakeSound();
+    playing = say.id;
+    updateSending();                                 // never record the robot's own voice
+    const done = () => {
+      if (playing !== say.id) return;
+      playing = null; saidAt = Date.now(); post('said', {id: say.id});
+      updateSending();                               // the answer often starts at once
+    };
+    if (say.audio) {
+      audio.src = say.audio; audio.onended = done;
+      audio.onerror = () => browserSay(say.text, done);
+      audio.play().catch(() => browserSay(say.text, done));
+    } else browserSay(say.text, done);
+  }
+
+  // ---- this device's microphone, sent to the robot while it listens for an answer ----
+  let out16 = [], acc = 0, count = 0, due = 0, inFlight = false;
+  async function startMic() {
+    if (micTried || !st || !st.mic_wanted) return;
+    micTried = true;
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !actx) {
+      micNote = embedded ? '' : '🎤 No microphone on this address: open https://' + location.host + '/';
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1,
+        echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+      if (actx.state === 'suspended') await actx.resume();
+      const source = actx.createMediaStreamSource(stream);
+      const proc = actx.createScriptProcessor(4096, 1, 1);
+      proc.onaudioprocess = e => {
+        e.outputBuffer.getChannelData(0).fill(0);      // nothing comes out of the speakers
+        if (sending) take(e.inputBuffer.getChannelData(0), actx.sampleRate);
+      };
+      source.connect(proc); proc.connect(actx.destination);
+      micOk = true; micNote = '';
+    } catch (e) {
+      micNote = '🎤 The microphone is blocked: allow it with the icon in the address bar, then reload.';
+    }
+  }
+  function take(input, rate) {                       // to 16 kHz 16-bit, averaging each group of samples
+    const step = rate / 16000;
+    for (let i = 0; i < input.length; i++) {
+      acc += input[i]; count++; due += 1;
+      if (due >= step) {
+        due -= step;
+        out16.push(Math.round(Math.max(-1, Math.min(1, acc / count)) * 32767));
+        acc = 0; count = 0;
+      }
+    }
+  }
+  async function flush() {                           // one piece at a time, so they arrive in order
+    if (inFlight || !out16.length) return;
+    if (out16.length > 32000) out16 = out16.slice(-16000);   // over 2 s behind (slow Wi-Fi): keep the last second
+    const piece = Int16Array.from(out16); out16 = [];
+    inFlight = true;
+    try { await fetch('audio?page=' + pageId, {method: 'POST', body: piece.buffer}); } catch (e) {}
+    inFlight = false;
+  }
+  setInterval(flush, 150);
+  function updateSending() {
+    const on = !!(micOk && speakerOn && soundOk && !playing && st && st.audio === 'mine'
+                  && (st.send_mic || Date.now() - saidAt < 1000));
+    if (on === sending) return;
+    sending = on; out16 = []; acc = 0; count = 0; due = 0;
+  }
+
+  // ---- talking / listening / thinking ----
+  const MOODS = {talking: ['🔊 Talking', '#4fc3f7'], listening: ['👂 Listening', '#3fb950'], hearing: ['👂 I hear you…', '#7ee787'],
+                 thinking: ['💭 Thinking…', '#ffd54f'], deaf: ['🎤✕ Can\'t hear: please type', '#ef9a9a'], busy: ['⏳ One moment…', '#ffd54f'], idle: ['Waiting', '#8b949e']};
+  function moodOf(s) {
+    if (!s) return 'idle';
+    if (playing || s.say || s.voice_state === 'speaking') return 'talking';
+    if (s.voice_state === 'hearing') return 'hearing';
+    if (s.voice_state === 'listening' || s.voice_state === 'missed') return 'listening';
+    if (s.voice_state === 'reading') return 'thinking';
+    if (s.voice_state === 'broken' && s.screen.kind === 'chat') return 'deaf';
+    if (s.busy) return s.screen.kind === 'chat' ? 'thinking' : 'busy';
+    return 'idle';
+  }
+  let mood = 'idle';
+  // The big banner: only during a conversation, so the patient always knows when to speak.
+  const TURNS = {listening: ['🎤 Your turn: speak now', 'I am listening'],
+                 hearing: ['👂 I hear you…', 'Keep going, then pause when you are done'],
+                 talking: ['🔊 Please listen', 'Wait until I finish, then answer'],
+                 thinking: ['💭 One moment…', 'I am thinking about your answer'],
+                 deaf: ['⌨️ Please type your answer', 'I can\'t hear you on this device']};
+  function setTurn(m, chat) {
+    const t = chat && TURNS[m];
+    $('turn').className = t ? m : '';
+    $('turn').innerHTML = '';
+    if (t) { $('turn').append(t[0]); const s = document.createElement('small'); s.textContent = t[1]; $('turn').append(s); }
+    document.body.classList.toggle('yourturn', !!t && (m === 'listening' || m === 'hearing'));
+  }
+  function setMood(m) {
+    if (m === mood) return;
+    mood = m;
+    $('mood').className = m; $('moodtext').textContent = MOODS[m][0];
+    document.documentElement.style.setProperty('--mood', MOODS[m][1]);
+    if (Math.random() < 0.5) blinkAt = 0;          // people often blink when something changes
+  }
+
+  // ---- what to show ----
+  function render(s) {
+    // on http the browser allows no microphone: go to the same page on https (not inside the Chat tab)
+    if (s.https && s.mic_wanted && !window.isSecureContext && !embedded) {
+      location.replace('https://' + location.hostname + ':' + s.https + location.pathname);
+      return;
+    }
+    if (soundOk && !micTried) startMic();
+    const sc = s.screen, chat = sc.kind === 'chat', card = sc.kind === 'card' || sc.kind === 'home_help';
+    // A talk has started: close the camera view, so the Wi-Fi carries only the voice and the microphone
+    // (it can be opened again with 📷 during the talk).
+    if (chat && lastKind !== 'chat' && cameraOn) setCamera(false);
+    lastKind = sc.kind;
+    $('idle').style.display = s.can_leave ? '' : 'none';
+    $('card').style.display = card ? 'flex' : 'none';
+    $('card').style.background = sc.color || '#333';
+    if (card) { $('cardtitle').textContent = sc.title; $('cardbody').textContent = sc.body; }
+    $('gohome').style.display = sc.kind === 'home_help' ? '' : 'none';
+    $('visit').style.display = sc.kind === 'idle' ? '' : 'none';
+    if (s.messages.length !== shown) {             // only new lines, so the log doesn't jump
+      if (s.messages.length < shown) { $('log').textContent = ''; shown = 0; }
+      for (const m of s.messages.slice(Math.max(shown, 0))) {
+        const p = document.createElement('p'); p.className = 'msg ' + m.who;
+        const w = document.createElement('span'); w.className = 'who'; w.textContent = m.who + ':';
+        p.append(w, document.createTextNode(m.text)); $('log').append(p);
+      }
+      shown = s.messages.length; $('log').scrollTop = $('log').scrollHeight;
+    }
+    const robot = [...s.messages].reverse().find(m => m.who === 'MediGuide' || m.who === 'System');
+    const you = [...s.messages].reverse().find(m => m.who === 'Patient');
+    const said = s.say && s.say.text;
+    $('caption').textContent = sc.kind === 'idle' ? (sc.title + ' ' + sc.body).trim()
+      : said || (chat && robot ? robot.text : (!card ? (sc.title + ' ' + sc.body).trim() : ''));
+    $('you').textContent = chat && you ? 'You: ' + you.text : '';
+    $('voiceline').textContent = chat ? s.voice_line : '';
+    $('mic').textContent = s.listening ? '■ Stop listening' : '🎤 Speak';
+    $('mic').style.display = s.listen && chat ? '' : 'none';
+    $('kbd').style.display = chat ? '' : 'none';
+    if (!chat && $('bar').classList.contains('open')) { $('bar').classList.remove('open'); $('kbd').classList.remove('on'); }
+    $('send').disabled = $('mic').disabled = !s.can_answer;
+    const mine = s.audio === 'mine';
+    $('hint').textContent = micNote ? micNote
+      : mine ? (micOk ? '🔊🎤 This device is the robot\'s voice and ears: keep it next to the robot.'
+                      : '🔊 This device is the robot\'s voice: keep it next to the robot.')
+      : s.audio === 'elsewhere' ? 'Another device is the robot\'s voice and ears.'
+      : speakerOn ? 'Tap the page once to hear the robot here.' : 'Muted here: press "Muted" to hear the robot.';
+    updateSending();
+    $('camnote').textContent = 'Camera: ' + s.camera;
+    setMood(moodOf(s));
+    const turnKey = mood + (chat ? '1' : '0');
+    if (turnKey !== lastTurn) { lastTurn = turnKey; setTurn(mood, chat); }
+    $('mood').style.display = chat ? 'none' : '';   // in a conversation the big banner says it
+    if (mood === 'deaf' && !deafShown) {            // no microphone: open the typing box by itself
+      deafShown = true; $('bar').classList.add('open'); $('kbd').classList.add('on');
+    }
+    if (!chat) deafShown = false;
+  }
+  let deafShown = false, lastTurn = '', lastKind = '';
+
+  async function poll() {
+    try {
+      const me = speakerOn && soundOk ? '&page=' + pageId + '&mic=' + (micOk ? 1 : 0) : '';
+      const r = await fetch('state?camera=' + (cameraOn ? 1 : 0) + me, {cache: 'no-store'});
+      st = await r.json();
+      $('conn').textContent = '● connected'; $('conn').style.color = 'var(--green)';
+      render(st); if (st.audio !== undefined) speak(st.say);
+    } catch (e) { $('conn').textContent = '● not connected'; $('conn').style.color = 'var(--red)'; setMood('idle'); }
+    setTimeout(poll, 250);
+  }
+  poll();
+  // The camera view: the next picture is asked for only once the last one has arrived. Before, a new
+  // one was asked for every 0.5 s, which on a slow Wi-Fi cancelled the half-loaded one: a frozen view.
+  let camUrl = null, camRunning = false;
+  async function cameraLoop() {
+    if (camRunning) return;
+    camRunning = true;
+    while (cameraOn) {
+      const started = Date.now();
+      let wait = 150;                                   // at most about 6 pictures a second
+      try {
+        const r = await fetch('camera.jpg?t=' + started, {cache: 'no-store'});
+        if (r.ok) {
+          const url = URL.createObjectURL(await r.blob());
+          if (cameraOn) { $('camimg').src = url; $('camimg').style.display = 'block'; }
+          if (camUrl) URL.revokeObjectURL(camUrl);
+          camUrl = url;
+        } else { $('camimg').style.display = 'none'; wait = 2000; }   // no picture: the note says why
+      } catch (e) { wait = 1000; }
+      if (document.hidden) wait = 2000;
+      await new Promise(done => setTimeout(done, Math.max(0, wait - (Date.now() - started))));
+    }
+    camRunning = false;
+  }
+
+  // ---- the face: eyes that blink and look around by themselves, a mouth that moves with the voice ----
+  const EYES = [{el: $('eyeL'), x: 125, y: 100}, {el: $('eyeR'), x: 275, y: 100}];
+  let blinkAt = 1.5, blinkStart = -1, twice = false;
+  let gaze = {x: 0, y: 0}, gazeTo = {x: 0, y: 0}, nextLook = 1, open = 0, size = 1;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function loudness() {                           // 0..1 from the sound playing on this device
+    if (!analyser || !playing || audio.paused) return null;
+    analyser.getByteTimeDomainData(wave);
+    let sum = 0; for (const v of wave) { const d = (v - 128) / 128; sum += d * d; }
+    return Math.min(1, Math.max(0, (Math.sqrt(sum / wave.length) - 0.015) * 6));
+  }
+  function frame(ms) {
+    const t = ms / 1000;
+    // blinking: every 2-6 s, sometimes twice in a row, quicker close than open
+    if (blinkStart < 0 && t >= blinkAt) blinkStart = t;
+    let lid = 1;
+    if (blinkStart >= 0) {
+      const p = (t - blinkStart) / 0.18;
+      lid = p < 0.4 ? 1 - p / 0.4 : p < 1 ? (p - 0.4) / 0.6 : 1;
+      if (p >= 1) {
+        blinkStart = -1;
+        if (!twice && Math.random() < 0.18) { twice = true; blinkAt = t + 0.12; }
+        else { twice = false; blinkAt = t + rnd(2, 6); }
+      }
+    }
+    // where the eyes look: small glances; up and aside while thinking, straight ahead while listening
+    if (t >= nextLook) {
+      gazeTo = mood === 'thinking' || mood === 'busy' ? {x: rnd(6, 12) * (Math.random() < 0.5 ? -1 : 1), y: rnd(-14, -9)}
+             : mood === 'listening' || mood === 'hearing' ? {x: rnd(-2, 2), y: rnd(-1, 2)}
+             : {x: rnd(-11, 11), y: rnd(-6, 6)};
+      nextLook = t + (mood === 'idle' ? rnd(1.2, 3.5) : rnd(0.8, 2.2));
+    }
+    gaze.x += (gazeTo.x - gaze.x) * 0.25; gaze.y += (gazeTo.y - gaze.y) * 0.25;
+    size += ((mood === 'listening' || mood === 'hearing' ? 1.08 : 1) - size) * 0.1;
+    const squint = mood === 'thinking' || mood === 'busy' ? 0.82 : 1;
+    const sy = Math.max(0.06, lid * squint) * size;
+    for (const e of EYES) {
+      e.el.setAttribute('transform', `translate(${e.x} ${e.y}) scale(${size} ${sy})`);
+      e.el.querySelector('.pupilg').setAttribute('transform', `translate(${gaze.x} ${gaze.y})`);
+    }
+    // the mouth: the real loudness when the voice plays here, else a talking rhythm while talking
+    let want = 0;
+    if (mood === 'talking') {
+      const l = loudness();
+      want = l !== null ? l : Math.max(0, Math.sin(t * 2 * Math.PI * 3.6)) * (0.55 + 0.45 * Math.sin(t * 7.3 + 1)) * (0.75 + 0.25 * Math.sin(t * 1.7));
+    }
+    open += (want - open) * (want > open ? 0.55 : 0.3);
+    const o = 34 * open, smile = mood === 'thinking' || mood === 'busy' ? 4 : mood === 'idle' ? 18 : 12;
+    const w = mood === 'thinking' || mood === 'busy' ? 34 : 60 - 10 * open, y = 188;
+    $('mouth').setAttribute('d', `M${200 - w} ${y} Q200 ${y + smile - o * 0.35} ${200 + w} ${y} Q200 ${y + smile + o} ${200 - w} ${y} Z`);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body></html>
