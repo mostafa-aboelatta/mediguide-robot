@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 592" width="1080" height="592" role="img" aria-labelledby="t d">
+<title id="t">How MediGuide works, in five steps</title>
+<desc id="d">1 See: the camera finds a waiting person. 2 Talk: the tablet asks one question at a time. 3 Check for danger after every answer; if there is danger, the nurses' page gets an alarm at once. 4 Choose the department, after the patient agrees; the nurses' page gets the check-in. 5 Drive there and return. Under each step is what it uses, on the robot or in the cloud.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475467"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c4201f"/></marker></defs>
+<style>text{font-family:"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#1d2939}
+.h{font-size:20px;font-weight:700}.p{font-size:16px;fill:#344054}.s{font-size:14px;font-weight:700;letter-spacing:.6px;fill:#475467}.n{font-size:16px;font-weight:700;fill:#fff}.rt{font-size:16px;font-weight:700;fill:#c4201f}
+.l{stroke:#475467;stroke-width:2.2}.red{stroke:#c4201f;stroke-width:3.2}.thin{stroke:#98a2b3;stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.person{fill:#1d2939}.pt{font-size:18px;font-weight:700;fill:#fff}.screen{fill:#fff;stroke:#1d2939;stroke-width:2}.robot{fill:#eaf2ff;stroke:#9dbdf0;stroke-width:1.5}
+.step{fill:#fff;stroke:#2f6fde;stroke-width:2}.danger{fill:#fff5f4;stroke:#c4201f;stroke-width:2.5}.use{fill:#f7f8fa;stroke:#d0d5dd;stroke-width:1.5}</style>
+<rect x="1" y="1" width="1078" height="590" rx="16" fill="#fff" stroke="#d0d5dd"/>
+<rect x="68" y="34" width="132" height="66" rx="33" class="person"/>
+<text x="134" y="74" class="pt" text-anchor="middle">Patient</text>
+<rect x="231" y="34" width="212" height="66" rx="12" class="screen"/>
+<text x="337" y="63" class="h" text-anchor="middle">Tablet: the face</text>
+<text x="337" y="86" class="p" text-anchor="middle">eyes, voice, microphone</text>
+<line x1="200" y1="67" x2="231" y2="67" class="l" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="510" y="34" width="299" height="66" rx="12" class="screen"/>
+<text x="659.5" y="63" class="h" text-anchor="middle">Nurses' page</text>
+<text x="659.5" y="86" class="p" text-anchor="middle">alarms and check-ins</text>
+<rect x="880" y="34" width="132" height="66" rx="33" class="person"/>
+<text x="946" y="74" class="pt" text-anchor="middle">Nurse</text>
+<line x1="809" y1="67" x2="880" y2="67" class="l" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="22" y="182" width="1036" height="196" rx="16" class="robot"/>
+<text x="1035" y="210" class="s" text-anchor="end">ON THE ROBOT (JETSON NANO)</text>
+<rect x="46" y="226" width="176" height="132" rx="12" class="step"/>
+<circle cx="134" cy="250" r="14" fill="#2f6fde"/>
+<text x="134" y="255.5" class="n" text-anchor="middle">1</text>
+<text x="134" y="290" class="h" text-anchor="middle">See</text>
+<text x="134" y="316" class="p" text-anchor="middle">a person is close</text>
+<text x="134" y="337" class="p" text-anchor="middle">for 3 seconds</text>
+<line x1="223" y1="292" x2="248" y2="292" class="l" marker-end="url(#a)"/>
+<rect x="249" y="226" width="176" height="132" rx="12" class="step"/>
+<circle cx="337" cy="250" r="14" fill="#2f6fde"/>
+<text x="337" y="255.5" class="n" text-anchor="middle">2</text>
+<text x="337" y="290" class="h" text-anchor="middle">Talk</text>
+<text x="337" y="316" class="p" text-anchor="middle">one question at a</text>
+<text x="337" y="337" class="p" text-anchor="middle">time, by voice</text>
+<line x1="426" y1="292" x2="451" y2="292" class="l" marker-end="url(#a)"/>
+<rect x="452" y="226" width="176" height="132" rx="12" class="danger"/>
+<circle cx="540" cy="250" r="14" fill="#c4201f"/>
+<text x="540" y="255.5" class="n" text-anchor="middle">3</text>
+<text x="540" y="290" class="h" text-anchor="middle">Danger?</text>
+<text x="540" y="316" class="p" text-anchor="middle">checked after</text>
+<text x="540" y="337" class="p" text-anchor="middle">every answer</text>
+<line x1="629" y1="292" x2="654" y2="292" class="l" marker-end="url(#a)"/>
+<rect x="655" y="226" width="176" height="132" rx="12" class="step"/>
+<circle cx="743" cy="250" r="14" fill="#2f6fde"/>
+<text x="743" y="255.5" class="n" text-anchor="middle">4</text>
+<text x="743" y="290" class="h" text-anchor="middle">Choose</text>
+<text x="743" y="316" class="p" text-anchor="middle">the department, and</text>
+<text x="743" y="337" class="p" text-anchor="middle">the patient agrees</text>
+<line x1="832" y1="292" x2="857" y2="292" class="l" marker-end="url(#a)"/>
+<rect x="858" y="226" width="176" height="132" rx="12" class="step"/>
+<circle cx="946" cy="250" r="14" fill="#2f6fde"/>
+<text x="946" y="255.5" class="n" text-anchor="middle">5</text>
+<text x="946" y="290" class="h" text-anchor="middle">Drive</text>
+<text x="946" y="316" class="p" text-anchor="middle">to the department,</text>
+<text x="946" y="337" class="p" text-anchor="middle">then back again</text>
+<line x1="134" y1="100" x2="134" y2="225" class="l" marker-end="url(#a)"/>
+<line x1="337" y1="101" x2="337" y2="225" class="l" marker-end="url(#a)" marker-start="url(#a)"/>
+<line x1="540" y1="225" x2="540" y2="102" class="red" marker-end="url(#r)"/>
+<text x="552" y="140" class="rt" text-anchor="start">alarm at once</text>
+<line x1="743" y1="225" x2="743" y2="101" class="l" marker-end="url(#a)"/>
+<text x="755" y="140" class="p" text-anchor="start">check-in, kept 24 hours</text>
+<line x1="134" y1="360" x2="134" y2="406" class="thin"/>
+<rect x="46" y="408" width="176" height="126" rx="12" class="use"/>
+<rect x="57" y="432" width="12" height="12" rx="3" fill="#2f6fde"/>
+<text x="78" y="443" class="p" text-anchor="start">camera</text>
+<rect x="57" y="463" width="12" height="12" rx="3" fill="#2f6fde"/>
+<text x="78" y="474" class="p" text-anchor="start">YOLOv8, which</text>
+<text x="78" y="495" class="p" text-anchor="start">finds people</text>
+<line x1="337" y1="360" x2="337" y2="406" class="thin"/>
+<rect x="249" y="408" width="176" height="126" rx="12" class="use"/>
+<path transform="translate(257 431)" d="M5 13a4 4 0 0 1-.4-8A5 5 0 0 1 14 5.6 3.8 3.8 0 0 1 14 13z" fill="#fff" stroke="#b54708" stroke-width="1.8"/>
+<text x="281" y="443" class="p" text-anchor="start">speech to text</text>
+<path transform="translate(257 462)" d="M5 13a4 4 0 0 1-.4-8A5 5 0 0 1 14 5.6 3.8 3.8 0 0 1 14 13z" fill="#fff" stroke="#b54708" stroke-width="1.8"/>
+<text x="281" y="474" class="p" text-anchor="start">8 AI models</text>
+<path transform="translate(257 493)" d="M5 13a4 4 0 0 1-.4-8A5 5 0 0 1 14 5.6 3.8 3.8 0 0 1 14 13z" fill="#fff" stroke="#b54708" stroke-width="1.8"/>
+<text x="281" y="505" class="p" text-anchor="start">text to speech</text>
+<line x1="540" y1="360" x2="540" y2="406" class="thin"/>
+<rect x="452" y="408" width="176" height="126" rx="12" class="use"/>
+<rect x="463" y="432" width="12" height="12" rx="3" fill="#2f6fde"/>
+<text x="484" y="443" class="p" text-anchor="start">a list of danger</text>
+<text x="484" y="464" class="p" text-anchor="start">phrases</text>
+<path transform="translate(460 483)" d="M5 13a4 4 0 0 1-.4-8A5 5 0 0 1 14 5.6 3.8 3.8 0 0 1 14 13z" fill="#fff" stroke="#b54708" stroke-width="1.8"/>
+<text x="484" y="495" class="p" text-anchor="start">AI model</text>
+<line x1="743" y1="360" x2="743" y2="406" class="thin"/>
+<rect x="655" y="408" width="176" height="126" rx="12" class="use"/>
+<path transform="translate(663 431)" d="M5 13a4 4 0 0 1-.4-8A5 5 0 0 1 14 5.6 3.8 3.8 0 0 1 14 13z" fill="#fff" stroke="#b54708" stroke-width="1.8"/>
+<text x="687" y="443" class="p" text-anchor="start">AI suggests</text>
+<rect x="666" y="463" width="12" height="12" rx="3" fill="#2f6fde"/>
+<text x="687" y="474" class="p" text-anchor="start">our code checks</text>
+<text x="687" y="495" class="p" text-anchor="start">and decides</text>
+<line x1="946" y1="360" x2="946" y2="406" class="thin"/>
+<rect x="858" y="408" width="176" height="126" rx="12" class="use"/>
+<rect x="869" y="432" width="12" height="12" rx="3" fill="#2f6fde"/>
+<text x="890" y="443" class="p" text-anchor="start">ROS navigation</text>
+<text x="890" y="464" class="p" text-anchor="start">on a saved map</text>
+<rect x="869" y="484" width="12" height="12" rx="3" fill="#2f6fde"/>
+<text x="890" y="495" class="p" text-anchor="start">lidar, wheels,</text>
+<text x="890" y="516" class="p" text-anchor="start">direction sensor</text>
+<text x="46" y="568" class="p" text-anchor="start">What each step uses:</text>
+<rect x="257" y="557" width="12" height="12" rx="3" fill="#2f6fde"/>
+<text x="279" y="568" class="p" text-anchor="start">on the robot</text>
+<path transform="translate(427 556)" d="M5 13a4 4 0 0 1-.4-8A5 5 0 0 1 14 5.6 3.8 3.8 0 0 1 14 13z" fill="#fff" stroke="#b54708" stroke-width="1.8"/>
+<text x="452" y="568" class="p" text-anchor="start">in the cloud, needs internet</text>
+</svg>

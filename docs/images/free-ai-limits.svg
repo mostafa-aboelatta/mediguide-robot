@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 520" width="1080" height="520" role="img" aria-labelledby="t d">
+<title id="t">How MediGuide works with free AI plans</title>
+<desc id="d">The whole conversation goes to the first model that still has space. Model 1 has used 14 of 15 requests this minute, so it is skipped before it refuses. Model 2 answers. Models 3 to 8 wait in line. The steps are: count, leave early, continue.</desc>
+<defs><marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#067647"/></marker></defs>
+<style>text{font-family:"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#1d2939}
+.big{font-size:36px;font-weight:700}.h{font-size:20px;font-weight:700}.p{font-size:17px;fill:#344054}.k{font-size:17px;font-weight:600}.m{font-size:16px;fill:#475467}
+.n{font-size:17px;font-weight:700;fill:#fff}.pa{font-size:16px;font-weight:700;fill:#93370d}.pg{font-size:16px;font-weight:700;fill:#fff}.pw{font-size:16px;font-weight:600;fill:#475467}
+.card{fill:#fff;stroke:#1d2939;stroke-width:2}.fact{fill:#f2f4f7}.row{fill:#fff;stroke:#d0d5dd;stroke-width:1.5}.on{fill:#ecfdf3;stroke:#067647;stroke-width:2.5}.track{fill:#e4e7ec}.am{fill:#f79009}.gr{fill:#12b76a}
+.tagA{fill:#fef0c7}.tagG{fill:#067647}.tagW{fill:#f2f4f7}.go{fill:none;stroke:#067647;stroke-width:4}</style>
+<rect x="1" y="1" width="1078" height="518" rx="16" fill="#fff" stroke="#d0d5dd"/>
+<rect x="40" y="40" width="300" height="272" rx="12" class="card"/>
+<text x="60" y="74" class="h" text-anchor="start">The conversation</text>
+<rect x="58" y="94" width="264" height="34" rx="8" class="fact"/>
+<text x="70" y="117" class="m" text-anchor="start">Problem</text>
+<text x="310" y="117" class="k" text-anchor="end">knee pain</text>
+<rect x="58" y="136" width="264" height="34" rx="8" class="fact"/>
+<text x="70" y="159" class="m" text-anchor="start">Name</text>
+<text x="310" y="159" class="k" text-anchor="end">Sam</text>
+<rect x="58" y="178" width="264" height="34" rx="8" class="fact"/>
+<text x="70" y="201" class="m" text-anchor="start">Since when</text>
+<text x="310" y="201" class="k" text-anchor="end">last week</text>
+<rect x="58" y="220" width="264" height="34" rx="8" class="fact"/>
+<text x="70" y="243" class="m" text-anchor="start">How bad</text>
+<text x="310" y="243" class="k" text-anchor="end">not asked yet</text>
+<text x="60" y="286" class="p" text-anchor="start">goes to the AI in full, every time</text>
+<rect x="470" y="40" width="570" height="82" rx="12" class="row"/>
+<text x="490" y="74" class="h" text-anchor="start">Model 1</text>
+<text x="490" y="102" class="m" text-anchor="start">14 of 15 this minute</text>
+<rect x="686" y="85" width="150" height="14" rx="7" class="track"/>
+<rect x="686" y="85" width="140" height="14" rx="7" class="am"/>
+<rect x="848" y="51" width="176" height="32" rx="16" class="tagA"/>
+<text x="936" y="73" class="pa" text-anchor="middle">almost full: skipped</text>
+<rect x="470" y="134" width="570" height="82" rx="12" class="on"/>
+<text x="490" y="168" class="h" text-anchor="start">Model 2</text>
+<text x="490" y="196" class="m" text-anchor="start">3 of 15 this minute</text>
+<rect x="686" y="179" width="150" height="14" rx="7" class="track"/>
+<rect x="686" y="179" width="30" height="14" rx="7" class="gr"/>
+<rect x="928" y="145" width="96" height="32" rx="16" class="tagG"/>
+<text x="976" y="167" class="pg" text-anchor="middle">answers</text>
+<rect x="470" y="228" width="570" height="82" rx="12" class="row"/>
+<text x="490" y="262" class="h" text-anchor="start">Models 3 to 8</text>
+<text x="490" y="290" class="m" text-anchor="start">the next ones in line</text>
+<rect x="954" y="253" width="70" height="32" rx="16" class="tagW"/>
+<text x="989" y="275" class="pw" text-anchor="middle">wait</text>
+<path class="go" d="M342 175 H464" marker-end="url(#g)"/>
+<circle cx="57" cy="372" r="17" fill="#1d2939"/>
+<text x="57" y="378" class="n" text-anchor="middle">1</text>
+<text x="86" y="379" class="h" text-anchor="start">Count</text>
+<text x="86" y="409" class="p" text-anchor="start">its own requests and</text>
+<text x="86" y="433" class="p" text-anchor="start">tokens, for each model</text>
+<circle cx="397" cy="372" r="17" fill="#1d2939"/>
+<text x="397" y="378" class="n" text-anchor="middle">2</text>
+<text x="426" y="379" class="h" text-anchor="start">Leave early</text>
+<text x="426" y="409" class="p" text-anchor="start">one request before the</text>
+<text x="426" y="433" class="p" text-anchor="start">limit, not after a refusal</text>
+<circle cx="737" cy="372" r="17" fill="#1d2939"/>
+<text x="737" y="378" class="n" text-anchor="middle">3</text>
+<text x="766" y="379" class="h" text-anchor="start">Continue</text>
+<text x="766" y="409" class="p" text-anchor="start">the next model gets the</text>
+<text x="766" y="433" class="p" text-anchor="start">whole conversation</text>
+<line x1="40" y1="458" x2="1040" y2="458" stroke="#e4e7ec" stroke-width="1.5"/>
+<text x="40" y="490" class="k" text-anchor="start">The next model continues the same conversation. The patient does not have to start again.</text>
+</svg>
