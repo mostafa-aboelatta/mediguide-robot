@@ -64,42 +64,18 @@ More: [how it works](docs/architecture.md), [hardware and photos](docs/hardware.
 
 ## Free AI plans have limits. The patient does not have to start again
 
-A free plan allows only so many requests per minute, tokens per minute and requests per day. Then the AI refuses, and a
-patient would be left waiting in the middle of a conversation.
+A free plan allows only so many requests per minute and per day. Then the AI refuses, and a patient would be left
+waiting in the middle of a conversation.
 
 **The program counts its own use, leaves a model before it is full, and continues with the next one. The patient does
 not have to start again.**
 
 ![The whole conversation goes to the first model that still has space. Model 1 is almost full and is skipped, model 2 answers, models 3 to 8 wait in line.](docs/images/free-ai-limits.svg)
 
-- **It leaves early:** just before a limit, not after a refusal. A refusal costs time.
+- **It leaves early:** one request before the limit per minute, and two before the limit per day. A refusal costs time.
 - **It remembers:** the counts are saved, so a restart does not forget them.
 - **It has a plan B:** if a model still refuses, it rests as long as the refusal says. The last model in line is from
   another company.
-
-### How it counts requests and tokens
-
-**Requests:** every question sent to a model counts as one, even if the model refuses it.
-
-**Tokens** are small pieces of text, about 4 characters each. They are counted in two steps:
-
-1. **Before sending, an estimate:** characters ÷ 4, plus 400 for the answer. For example, 8,000 characters are about
-   2,400 tokens. This shows if the model still has space for the question.
-2. **After the answer, the real number:** the AI service reports how many tokens it used, and the program saves that. If
-   there is no number, or the request failed, the estimate stays.
-
-For speech to text there is only an estimate: about 32 tokens for each second of sound, plus 200.
-
-Before every question, three limits are checked. For the first model in line, `gemini-3.1-flash-lite`:
-
-| Limit | Free plan (December 2026) | The model is skipped |
-|---|---|---|
-| Requests per minute | 15 | after 14 |
-| Tokens per minute | 250,000 | if this question would go over 225,000 (90%) |
-| Requests per day | 500 | after 498 |
-
-The program sees only its own requests. If something else uses the same key, a refusal can still happen, and then the
-next model answers.
 
 The code: [`usage.py`](code/services/agent/usage.py) counts, and [`llm.py`](code/services/agent/llm.py) chooses the model.
 
